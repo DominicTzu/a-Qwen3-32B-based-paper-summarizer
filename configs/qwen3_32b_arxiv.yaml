@@ -1,0 +1,43 @@
+
+#=== Model ===
+model_name_or_path: Qwen/Qwen3-32B
+
+#=== Stage ===
+stage: sft 
+do_train: true 
+finetuning_type: lora
+
+#=== Dataset ===
+dataset: arxiv_sft
+dataset_dir: data 
+template: qwen
+
+#=== timeout === #防止数据集太大处理时间太长，进程被自动kill 
+ddp_timeout: 180000000
+
+#=== max_samples === #如果要先看效果，可以只处理1000条数据。跑完整数据把这行删掉 
+#max_samples: 1000
+
+#=== LoRA ===
+lora_rank: 16 
+lora_alpha: 32 
+lora_dropout: 0.05 
+lora_target: q_proj,k_proj,v_proj,o_proj
+
+#=== QLoRA ===
+quantization_bit: 4 # 4比特量化，但必须安装bitsandbytes
+
+#=== Length ===
+cutoff_len: 1536 # 看多少个token。4096需要更大显存
+
+#=== Training ===
+per_device_train_batch_size: 1 
+gradient_accumulation_steps: 8 
+learning_rate: 1e-4 
+num_train_epochs: 1
+
+logging_steps: 10 
+save_steps: 500 
+save_total_limit: 3 # 只保留最后三个checkpoint防止占用过多内存
+
+output_dir: output/qwen3-32b-arxiv 
